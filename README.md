@@ -1,0 +1,3 @@
+# Docteur, j’ai un petit souci…
+
+Jeu narratif humoristique (React + TypeScript). Le code arrive dans une pull request.
