@@ -1,0 +1,38 @@
+/* Polices embarquées (woff2 uniquement, sous-ensemble latin) — fonctionnent hors ligne. */
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/fredoka/files/fredoka-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/nunito/files/nunito-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/nunito/files/nunito-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url('@fontsource/nunito/files/nunito-latin-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caveat';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/caveat/files/caveat-latin-600-normal.woff2') format('woff2');
+}
