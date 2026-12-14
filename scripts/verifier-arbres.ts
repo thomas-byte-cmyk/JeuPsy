@@ -8,11 +8,11 @@
  *    dans les 3 difficultés, et on vérifie qu'aucun ne plante et que chaque fin
  *    et chaque nœud est réellement atteignable.
  */
-import { PATIENTS } from '../src/data/patients/index'
+import { PATIENTS, PATIENT_BY_ID } from '../src/data/patients/index'
 import { CALENDAR } from '../src/data/calendar'
 import { COMMON_ENDINGS } from '../src/data/commonEndings'
 import {
-  advance, availableChoices, choose, getNode, hasChoices, startConsultation, visibleLines,
+  advance, availableChoices, choose, getEnding, getNode, hasChoices, startConsultation, visibleLines,
   type ConsultState, type Difficulty,
 } from '../src/engine/consultation'
 import type { Patient } from '../src/engine/types'
@@ -66,7 +66,7 @@ function staticChecks(p: Patient) {
       if (k !== '*' && !p.endings[k]) err(p.id, `retour : fin inconnue « ${k} »`)
       for (const l of ls) if (!speakers.has(l.s)) err(p.id, `retour ${k} : personnage inconnu « ${l.s} »`)
     }
-    for (const e of Object.keys(p.endings)) if (!p.retour[e]) warn(p.id, `retour : pas de réplique spécifique après la fin « ${e} »`)
+    if (!p.suiteDe) for (const e of Object.keys(p.endings)) if (!p.retour[e]) warn(p.id, `retour : pas de réplique spécifique après la fin « ${e} »`)
     const st = startConsultation(p, 'normale', Object.keys(p.endings)[0])
     if (visibleLines(p, st).some((l) => l.s === 'narr' && l.if === undefined && getNode(p, p.start).lines.indexOf(l) === 0))
       warn(p.id, 'au retour, la narration de première visite s’affiche encore')
@@ -75,7 +75,9 @@ function staticChecks(p: Patient) {
 
 interface SimResult { paths: number; endings: Map<string, number>; nodes: Set<string>; maxLen: number; minLen: number; clueMax: number }
 
-function simulate(p: Patient, diff: Difficulty): SimResult {
+type FirstVisit = { endingId: string; kind: string; stars: number } | undefined
+
+function simulate(p: Patient, diff: Difficulty, first?: FirstVisit): SimResult {
   const r: SimResult = { paths: 0, endings: new Map(), nodes: new Set(), maxLen: 0, minLen: Infinity, clueMax: 0 }
   const MAX_PATHS = 200_000
   const reported = new Set<string>()
@@ -112,7 +114,7 @@ function simulate(p: Patient, diff: Difficulty): SimResult {
       try { walk(advance(p, st), depth + 1, nextShown) } catch (e) { err(p.id, `${st.nodeId} : ${(e as Error).message}`) }
     }
   }
-  walk(startConsultation(p, diff), 0, new Set())
+  walk(startConsultation(p, diff, undefined, first), 0, new Set())
   return r
 }
 
@@ -130,6 +132,21 @@ for (const p of PATIENTS) {
       for (const id of Object.keys(p.nodes)) if (!r.nodes.has(id)) err(p.id, `nœud jamais atteint en jouant : ${id}`)
       for (const e of Object.keys(p.endings)) if (!r.endings.has(e)) err(p.id, `fin jamais atteinte en jouant : ${e}`)
       if (r.clueMax < Object.keys(p.clues).length) warn(p.id, `au mieux ${r.clueMax}/${Object.keys(p.clues).length} indices dans une même partie`)
+    }
+  }
+  // Séance de suivi : on rejoue l'arbre pour CHAQUE fin possible de la semaine précédente
+  if (p.suiteDe) {
+    const base = PATIENT_BY_ID[p.suiteDe]
+    if (!base) err(p.id, `suiteDe : patient inconnu « ${p.suiteDe} »`)
+    else {
+      const seenEndings = new Set<string>()
+      for (const e of [...Object.keys(base.endings), 'craquage']) {
+        const end = getEnding(base, e)
+        const r = simulate(p, 'normale', { endingId: e, kind: end.kind, stars: end.stars })
+        r.endings.forEach((_, k) => seenEndings.add(k))
+        if (r.paths === 0) err(p.id, `aucun parcours après la fin « ${e} » de la semaine 1`)
+      }
+      console.log(`   suivi    toutes les fins de ${base.id} testées (${Object.keys(base.endings).length + 1})`)
     }
   }
 }

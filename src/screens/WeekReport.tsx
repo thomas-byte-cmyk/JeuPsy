@@ -1,6 +1,5 @@
 import { CALENDAR, WEEKS } from '../data/calendar'
 import { PATIENT_BY_ID } from '../data/patients'
-import { GIFT } from '../data/config'
 import { getEnding } from '../engine/consultation'
 import { previousEnding, type SaveData } from '../engine/progression'
 import { Portrait } from '../ui/Portrait'
@@ -15,7 +14,19 @@ function rank(ratio: number) {
 }
 
 /** Écran de fin de semaine : ce que deviennent les patients, et le mot de la fin. */
-export function WeekReport({ save, week, onClose, onNextWeek }: { save: SaveData; week: number; onClose: () => void; onNextWeek?: () => void }) {
+export function WeekReport({
+  save,
+  week,
+  onClose,
+  onNextWeek,
+  onFinale,
+}: {
+  save: SaveData
+  week: number
+  onClose: () => void
+  onNextWeek?: () => void
+  onFinale?: () => void
+}) {
   const days = CALENDAR.filter((d) => d.week === week)
   const patients = days.flatMap((d) => d.slots.map((s) => PATIENT_BY_ID[s.patientId]))
   const rows = patients.map((p) => {
@@ -75,24 +86,30 @@ export function WeekReport({ save, week, onClose, onNextWeek }: { save: SaveData
           </div>
         </div>
         {isLast ? (
-          <div className="final-note">
-            {GIFT.finalMessage.map((l, i) => (
-              <p key={i}>{l}</p>
-            ))}
-            <p className="final-sign">— {GIFT.finalSignature} ♥</p>
-          </div>
+          <p className="next-day">
+            🥂 Le cabinet est fermé… mais il y a de la lumière. On dirait que quelqu’un a apporté une galette.
+          </p>
         ) : (
           <p className="next-day">
             📅 La semaine {week + 1} est ouverte dans l’agenda. Certains visages vont vous sembler familiers…
           </p>
         )}
         <div className="week-actions">
-          {!isLast && onNextWeek ? (
+          {isLast && onFinale ? (
+            <button className="btn primary big" onClick={onFinale}>
+              👑 Rejoindre la galette du cabinet
+            </button>
+          ) : !isLast && onNextWeek ? (
             <button className="btn primary big" onClick={onNextWeek}>
               Semaine {week + 1} →
             </button>
           ) : (
             <button className="btn primary big" onClick={onClose}>
+              Retour au cabinet
+            </button>
+          )}
+          {isLast && onFinale && (
+            <button className="btn" onClick={onClose}>
               Retour au cabinet
             </button>
           )}

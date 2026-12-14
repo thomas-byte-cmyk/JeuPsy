@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Patient } from './engine/types'
 import { getEnding, type ConsultState } from './engine/consultation'
-import { buildResult, eraseSave, isDone, loadSave, newSave, previousEnding, recordConsultation, writeSave, type SaveData } from './engine/progression'
+import { buildResult, eraseSave, firstVisitOf, isDone, loadSave, newSave, previousEnding, recordConsultation, writeSave, type SaveData } from './engine/progression'
 import { setSound } from './audio'
+import { PATIENT_BY_ID } from './data/patients'
 import { Title } from './screens/Title'
 import { Agenda } from './screens/Agenda'
 import { Consultation } from './screens/Consultation'
 import { Bilan } from './screens/Bilan'
 import { DayReport } from './screens/DayReport'
 import { WeekReport } from './screens/WeekReport'
+import { Finale } from './screens/Finale'
 import { Achievements, Options } from './screens/Extras'
 
 type Screen =
@@ -18,6 +20,7 @@ type Screen =
   | { id: 'bilan'; patient: Patient; time: string; st: ConsultState; unlocked: string[]; dayCompleted: string | null }
   | { id: 'day'; dayId: string }
   | { id: 'week'; week: number }
+  | { id: 'finale' }
   | { id: 'achievements'; from: 'title' | 'agenda' }
   | { id: 'options' }
 
@@ -86,6 +89,10 @@ export default function App() {
           textSpeed={save.textSpeed}
           shelf={save.rewards.map((r) => r.icon)}
           previousEnding={previousEnding(save, screen.patient.id)}
+          firstVisit={firstVisitOf(save, screen.patient, (id, e) => {
+            const base = PATIENT_BY_ID[id]
+            return base ? getEnding(base, e) : undefined
+          })}
           onEnd={endConsult(screen.patient, screen.time, screen.replay)}
           onQuit={() => go({ id: 'agenda' })}
         />
@@ -116,7 +123,18 @@ export default function App() {
       )
       break
     case 'week':
-      content = <WeekReport save={save} week={screen.week} onClose={() => go({ id: 'agenda' })} onNextWeek={() => go({ id: 'agenda' })} />
+      content = (
+        <WeekReport
+          save={save}
+          week={screen.week}
+          onClose={() => go({ id: 'agenda' })}
+          onNextWeek={() => go({ id: 'agenda' })}
+          onFinale={() => go({ id: 'finale' })}
+        />
+      )
+      break
+    case 'finale':
+      content = <Finale save={save} onClose={() => go({ id: 'agenda' })} />
       break
     case 'achievements':
       content = <Achievements save={save} onBack={() => go({ id: screen.from })} />

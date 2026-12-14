@@ -18,6 +18,8 @@ interface Props {
   shelf: string[]
   /** fin obtenue la dernière fois, si le patient revient */
   previousEnding?: string
+  /** séance de suivi : fin de la semaine précédente */
+  firstVisit?: { endingId: string; kind: string; stars: number }
   onEnd: (st: ConsultState) => void
   onQuit: () => void
 }
@@ -46,8 +48,8 @@ function fmtClock(base: string, minutes: number) {
   return { total: t, label: `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 }
 
-export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed, shelf, previousEnding, onEnd, onQuit }: Props) {
-  const [st, setSt] = useState<ConsultState>(() => startConsultation(patient, difficulty, previousEnding))
+export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed, shelf, previousEnding, firstVisit, onEnd, onQuit }: Props) {
+  const [st, setSt] = useState<ConsultState>(() => startConsultation(patient, difficulty, previousEnding, firstVisit))
   // Si le patient revient, il se souvient de sa dernière visite.
   const [prefix, setPrefix] = useState<Line[]>(() => returnLines(patient, previousEnding))
   const [lineIdx, setLineIdx] = useState(0)

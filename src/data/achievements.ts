@@ -99,8 +99,23 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'semaine', icon: '📅', title: 'Semaine bouclée',
-    desc: 'Recevoir tous les patients de l’agenda.',
-    check: ({ save }) => CALENDAR.every((d) => d.slots.every((s) => (save.records[s.patientId]?.plays ?? 0) > 0)),
+    desc: 'Recevoir tous les patients de la première semaine.',
+    check: ({ save }) => CALENDAR.filter((d) => d.week === 1).every((d) => d.slots.every((s) => (save.records[s.patientId]?.plays ?? 0) > 0)),
+  },
+  {
+    id: 'retrouvailles', icon: '🔁', title: 'Les revoilà',
+    desc: 'Terminer une première séance de suivi.',
+    check: ({ result }) => CALENDAR.some((d) => d.week === 2 && d.slots.some((s) => s.patientId === result.patientId)),
+  },
+  {
+    id: 'galette', icon: '👑', title: 'Reine du cabinet',
+    desc: 'Terminer la deuxième semaine (et trouver la fève).',
+    check: ({ dayCompleted }) => dayCompleted === 'vendredi2',
+  },
+  {
+    id: 'psyfamille', icon: '🏡', title: 'Psy de famille',
+    desc: 'Obtenir au moins deux étoiles à toutes les séances de suivi.', secret: true,
+    check: ({ save }) => CALENDAR.filter((d) => d.week === 2).every((d) => d.slots.every((s) => (save.records[s.patientId]?.bestStars ?? 0) >= 2)),
   },
   {
     id: 'collection', icon: '🗂️', title: 'Collectionneuse de fins',

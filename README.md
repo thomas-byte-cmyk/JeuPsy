@@ -2,7 +2,9 @@
 
 Un petit jeu narratif humoristique : on incarne une psychologue-sexologue qui reçoit ses patients dans son cabinet (inspiré du vrai), on choisit ses réponses, et chaque choix fait bouger cinq jauges (confiance, bien-être, compréhension, alliance… et patience de la psy). Chaque consultation a plusieurs fins.
 
-- 10 consultations complètes sur une semaine (du lundi au vendredi) : Gérard, Clémence, Jean-Michel, Nadia & Bruno, Albert, Philippe, Aurélie, Thibault, Kévin et Yann. La semaine se termine par un bilan, un titre pour la psy et un mot de la fin (modifiable dans `src/data/config.ts`).
+- Semaine 1 : 10 consultations complètes du lundi au vendredi : Gérard, Clémence, Jean-Michel, Nadia & Bruno, Albert, Philippe, Aurélie, Thibault, Kévin et Yann.
+- Semaine 2 : les 10 patients reviennent en **séance de suivi** (`src/data/patients/suivis/`). Chaque suivi a un champ `suiteDe` et reçoit les drapeaux `s1`, `s1_<fin>`, `s1_<type>` et `s1_bien`/`s1_dur` selon la fin obtenue en semaine 1.
+- Grand final : « La galette du cabinet » (`src/data/finale.ts`, écran `Finale.tsx`). Chaque patient dit un mot qui dépend de sa fin de suivi, puis vient le mot de la fin (modifiable dans `src/data/config.ts`).
 - Quand on rejoue un patient, il se souvient de sa visite précédente.
 - 29 fins différentes, 19 succès, une étagère de souvenirs, un agenda sur 3 jours, un bilan de fin de journée avec la fatigue de la psy.
 - 3 niveaux de difficulté (Stagiaire, Titulaire, Cheffe de service).
@@ -93,6 +95,8 @@ src/
     progression.ts   agenda, fatigue, succès, sauvegarde (localStorage)
   data/          tout le contenu
     patients/        un fichier par patient (arbres narratifs)
+    patients/suivis/ les séances de suivi de la semaine 2
+    finale.ts        le grand final (la galette du cabinet)
     calendar.ts      jours, créneaux, liste d’attente
     achievements.ts  les succès
     commonEndings.ts la fin « la psy craque »

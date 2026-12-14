@@ -214,3 +214,12 @@ export function previousEnding(save: SaveData, patientId: string): string | unde
   if (!r || !r.plays) return undefined
   return r.lastEnding ?? r.endings[r.endings.length - 1]
 }
+
+/** Pour une séance de suivi : la fin obtenue avec ce patient la semaine précédente. */
+export function firstVisitOf(save: SaveData, p: { suiteDe?: string }, getEndingOf: (id: string, ending: string) => { kind: string; stars: number } | undefined) {
+  if (!p.suiteDe) return undefined
+  const endingId = previousEnding(save, p.suiteDe)
+  if (!endingId) return undefined
+  const e = getEndingOf(p.suiteDe, endingId)
+  return e ? { endingId, kind: e.kind, stars: e.stars } : undefined
+}
