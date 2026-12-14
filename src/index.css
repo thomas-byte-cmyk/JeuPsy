@@ -483,14 +483,13 @@ button {
 @keyframes polaroid-in {
   from { opacity: 0; transform: translateY(-30px) rotate(-14deg) scale(0.9); }
 }
-.polaroid img {
+.polaroid-pic {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  object-fit: cover;
   border-radius: 2px;
-  filter: saturate(1.05) contrast(1.03);
+  border: 2px solid var(--ink);
 }
 .polaroid figcaption {
   font-family: var(--hand);

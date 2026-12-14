@@ -1,7 +1,6 @@
 import { Office } from '../art/Office'
 import { Character } from '../art/Character'
-import { GIFT } from '../data/config'
-import photoPsy from '../assets/marie.jpg'
+import { GIFT, PSY_LOOK } from '../data/config'
 
 interface Props {
   hasProgress: boolean
@@ -17,9 +16,16 @@ export function Title({ hasProgress, onPlay, onAchievements, onOptions }: Props)
       <div className="title-bg">
         <Office decor={{ time: 'aprem', accent: '#E07A5F', seat: 'canape', props: ['pigeon'] }} clock={14 * 60 + 2} />
       </div>
-      <figure className="polaroid" aria-label={`Photo de ${GIFT.psyName}`}>
+      <figure className="polaroid" aria-label={`${GIFT.psyName}, dessinée`}>
         <span className="polaroid-tape" aria-hidden />
-        <img src={photoPsy} alt={GIFT.psyName} width={360} height={360} />
+        <svg className="polaroid-pic" viewBox="10 4 180 180" role="img" aria-label={`Portrait dessiné de ${GIFT.psyName}`}>
+          <rect x="0" y="0" width="200" height="200" fill="#E8D5B5" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <rect key={i} x={i * 17} y="0" width="1.4" height="200" fill="#CDB48E" />
+          ))}
+          <rect x="0" y="150" width="200" height="4" fill="#C8553D" opacity=".75" />
+          <Character look={PSY_LOOK} mood="content" x={100} y={258} />
+        </svg>
         <figcaption>
           Votre psy du jour
           <small>(patience infinie, ou presque)</small>
