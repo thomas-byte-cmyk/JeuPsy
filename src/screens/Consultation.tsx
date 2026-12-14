@@ -133,8 +133,14 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
     }
   }, [line, st, onEnd])
 
+  // Anti double-tap : un tap juste après un changement de réplique est ignoré
+  // (évite de sauter une réplique ou d'avoir l'impression qu'une scène se rejoue).
+  const lastStep = useRef(0)
   const next = useCallback(() => {
-    if (notebook || menu) return
+    if (notebook || menu || choosing !== null) return
+    const now = Date.now()
+    if (now - lastStep.current < 280) return
+    lastStep.current = now
     if (line && !fullyTyped) {
       setTyped(line.t.length)
       return
@@ -151,7 +157,19 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
     setPrefix([])
     setLineIdx(0)
     setTyped(0)
-  }, [line, fullyTyped, st, patient, notebook, menu])
+  }, [line, fullyTyped, st, patient, notebook, menu, choosing])
+
+  // Plus d'écran « vide » où il faudrait deviner qu'il faut toucher : on enchaîne seul.
+  useEffect(() => {
+    if (line || st.endingId || hasChoices(patient, st)) return
+    const t = setTimeout(() => {
+      setSt(advance(patient, st))
+      setPrefix([])
+      setLineIdx(0)
+      setTyped(0)
+    }, 120)
+    return () => clearTimeout(t)
+  }, [line, st, patient])
 
   const pick = useCallback(
     (c: Choice, i: number) => {
@@ -161,7 +179,7 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
       setTimeout(() => {
         const n = choose(patient, st, c)
         setSt(n)
-        setPrefix([{ s: 'psy', t: c.t }])
+        setPrefix([])
         setLineIdx(0)
         setTyped(0)
         setChoosing(null)
@@ -203,8 +221,15 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
   const hideGauges = difficulty === 'experte'
 
   return (
-    <div className={`consult scene-${scene ?? 'none'}`}>
-      <div className="stage" onClick={next}>
+    <div
+      className={`consult scene-${scene ?? 'none'}`}
+      onClick={(e) => {
+        // Toucher n'importe où (personnage, bulle, fond) fait avancer, sauf sur un bouton, les fiches ou une fenêtre.
+        if ((e.target as HTMLElement).closest('button, .choices, .hud, .modal-backdrop')) return
+        next()
+      }}
+    >
+      <div className="stage">
         <Office decor={patient.decor} clock={clock.total} shelf={shelf} viewBox={portrait ? '430 170 740 620' : undefined}>
           {speakerIds.map((id, i) => (
             <Character
@@ -283,7 +308,6 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
         <div
           className={`dialogue speaker-${line.s === 'psy' ? 'psy' : line.s === 'narr' ? 'narr' : 'patient'}`}
           style={{ ['--tail' as string]: tail }}
-          onClick={next}
           key={`${st.nodeId}-${lineIdx}`}
         >
           {line.s !== 'narr' && (
@@ -298,7 +322,15 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
             {line.t.slice(0, typed)}
             <span className="ghost">{line.t.slice(typed)}</span>
           </p>
-          {fullyTyped && <span className="next-arrow">▼</span>}
+          {fullyTyped ? (
+            <span className="next-arrow">
+              {st.history.length < 2 ? 'Touchez pour continuer ' : 'Suite '}▼
+            </span>
+          ) : (
+            <span className="typing-dots" aria-hidden>
+              •••
+            </span>
+          )}
         </div>
       )}
 
@@ -306,7 +338,7 @@ export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed
       {atChoices && (
         <div className="choices">
           <div className="choices-title">
-            <span>Votre réponse</span>
+            <span>À vous : choisissez une réponse</span>
           </div>
           <div className="cards">
             {choices.map((c, i) => (

@@ -1,6 +1,7 @@
 import { Office } from '../art/Office'
 import { Character } from '../art/Character'
 import { GIFT } from '../data/config'
+import photoPsy from '../assets/marie.jpg'
 
 interface Props {
   hasProgress: boolean
@@ -16,6 +17,14 @@ export function Title({ hasProgress, onPlay, onAchievements, onOptions }: Props)
       <div className="title-bg">
         <Office decor={{ time: 'aprem', accent: '#E07A5F', seat: 'canape', props: ['pigeon'] }} clock={14 * 60 + 2} />
       </div>
+      <figure className="polaroid" aria-label={`Photo de ${GIFT.psyName}`}>
+        <span className="polaroid-tape" aria-hidden />
+        <img src={photoPsy} alt={GIFT.psyName} width={360} height={360} />
+        <figcaption>
+          Votre psy du jour
+          <small>(patience infinie, ou presque)</small>
+        </figcaption>
+      </figure>
       <div className="title-content">
         <div className="plaque">
           <span className="plaque-name">{GIFT.psyFullName}</span>
