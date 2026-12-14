@@ -136,13 +136,21 @@ function resolveExit(p: Patient, st: ConsultState, depth = 0): ConsultState {
 }
 
 /** previousEnding : la fin obtenue la dernière fois avec ce patient (s'il revient). */
-export function startConsultation(p: Patient, difficulty: Difficulty, previousEnding?: string): ConsultState {
+export function startConsultation(
+  p: Patient,
+  difficulty: Difficulty,
+  previousEnding?: string,
+  /** pour une séance de suivi : la fin obtenue avec ce patient la semaine précédente */
+  firstVisit?: { endingId: string; kind: string; stars: number },
+): ConsultState {
+  const flags = previousEnding ? ['revient', `avant_${previousEnding}`] : []
+  if (firstVisit) flags.push('s1', `s1_${firstVisit.endingId}`, `s1_${firstVisit.kind}`, firstVisit.stars >= 2 ? 's1_bien' : 's1_dur')
   const base: ConsultState = {
     patientId: p.id,
     difficulty,
     nodeId: p.start,
     gauges: { ...DEFAULT_GAUGES, ...p.startGauges },
-    flags: previousEnding ? ['revient', `avant_${previousEnding}`] : [],
+    flags,
     counters: {},
     clues: [],
     history: [],

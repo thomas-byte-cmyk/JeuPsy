@@ -53,9 +53,59 @@ export const CALENDAR: CalendarDay[] = [
       { time: '18:00', patientId: 'yann' },
     ],
   },
+  // ——— Semaine 2 : les séances de suivi ———
+  {
+    id: 'lundi2',
+    week: 2,
+    label: 'Lundi',
+    date: '4 janvier',
+    slots: [
+      { time: '10:00', patientId: 'clemence2' },
+      { time: '17:30', patientId: 'philippe2' },
+    ],
+  },
+  {
+    id: 'mardi2',
+    week: 2,
+    label: 'Mardi',
+    date: '5 janvier',
+    slots: [
+      { time: '09:00', patientId: 'gerard2' },
+      { time: '16:00', patientId: 'aurelie2' },
+    ],
+  },
+  {
+    id: 'mercredi2',
+    week: 2,
+    label: 'Mercredi',
+    date: '6 janvier',
+    slots: [
+      { time: '12:30', patientId: 'kevin2' },
+      { time: '17:00', patientId: 'albert2' },
+    ],
+  },
+  {
+    id: 'jeudi2',
+    week: 2,
+    label: 'Jeudi',
+    date: '7 janvier',
+    slots: [
+      { time: '09:00', patientId: 'thibault2' },
+      { time: '18:30', patientId: 'couple2' },
+    ],
+  },
+  {
+    id: 'vendredi2',
+    week: 2,
+    label: 'Vendredi',
+    date: '8 janvier',
+    slots: [
+      { time: '11:00', patientId: 'jeanmichel2' },
+      { time: '18:00', patientId: 'yann2' },
+    ],
+  },
 ]
 
-/** Liste d'attente : patients annoncés, pas encore écrits. */
 /** Liste d'attente : patients annoncés, pas encore écrits. */
 export const COMING_SOON: ComingSoon[] = []
 

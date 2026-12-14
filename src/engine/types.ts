@@ -195,6 +195,11 @@ export interface Patient {
    * Clé '*' : par défaut. Le flag « revient » est posé, et « avant_<fin> ».
    */
   retour?: Record<string, Line[]>
+  /**
+   * Séance de suivi : id du patient de la semaine précédente. La fin obtenue alors pose les flags
+   * « s1_<fin> », « s1_<type de fin> » et « s1_bien » (2 étoiles ou plus) ou « s1_dur ».
+   */
+  suiteDe?: string
   nodes: Record<string, DialogueNode>
   endings: Record<string, Ending>
   /** indices à découvrir, affichés dans le carnet */
