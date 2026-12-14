@@ -45,13 +45,42 @@ export const clemence: Patient = {
     enfance: 'Enfant, elle gérait la maison : sa mère oubliait tout. Parfois, elle.',
     effondrement: 'Si elle ne prévoit pas, elle croit que tout va s’effondrer.',
   },
+  // Quand Clémence revient (la consultation est rejouée).
+  retour: {
+    '*': [
+      { s: 'narr', t: 'Clémence est de retour. 14 h 00 et 0 seconde, encore. Elle a mis à jour son ordre du jour : il porte désormais la mention « Version 2 (définitive) (vraiment) ».' },
+    ],
+    surprise: [
+      { s: 'narr', t: 'Clémence est de retour. Elle arrive à 14 h 03. Trois minutes de retard. Elle ne s’excuse pas. Elle a l’air presque fière.' },
+      { s: 'clemence', m: 'content', t: 'J’ai raté une roue dans un parc, la nuit. C’était… non planifié. Je voulais vous en parler. Mais dans l’ordre, quand même.' },
+    ],
+    creneau: [
+      { s: 'narr', t: 'Clémence est de retour. Elle sort son agenda et vous montre, sans un mot, un rectangle blanc le jeudi soir. Il y a une tache de glace dessus.' },
+      { s: 'clemence', m: 'gene', t: 'Je n’ai rien noté dans le rectangle. C’est très difficile. J’aimerais qu’on en parle. J’ai préparé un ordre du jour pour ça.' },
+    ],
+    tableur: [
+      { s: 'narr', t: 'Clémence est de retour, avec une clé USB. Le tableur « Choses que je ne contrôle pas » compte maintenant 389 lignes.' },
+      { s: 'clemence', m: 'pensif', t: 'Ligne 215 : « la séance de la dernière fois ». J’ai pensé que ça méritait une deuxième itération.' },
+    ],
+    agenda: [
+      { s: 'narr', t: 'Clémence est de retour. Évidemment : elle a bloqué tous les mardis jusqu’en 2031. Hugo n’a toujours pas rendu ses trois exemples.' },
+    ],
+    feedback: [
+      { s: 'narr', t: 'Clémence est de retour. Elle vous tend une feuille : « Plan d’amélioration suite au retour d’expérience du 14/12 ». Il y a une case « fait » à côté de « silence non justifié ».' },
+      { s: 'clemence', m: 'neutre', t: 'Je vous laisse une seconde chance. C’est écrit dans mon process.' },
+    ],
+    fenetre: [
+      { s: 'narr', t: 'Clémence est de retour. Sans agenda. Elle tient un post-it sur lequel elle a écrit « mardi, psy, 14 h ? », avec un point d’interrogation. Ses mains tremblent un peu.' },
+      { s: 'clemence', m: 'gene', t: 'La gardienne m’a rendu mon agenda. Je ne l’ai pas rouvert. Enfin, une fois. Bon, trois fois.' },
+    ],
+  },
   start: 'accueil',
   nodes: {
     accueil: {
       phase: 'accueil',
       minutes: 1,
       lines: [
-        { s: 'narr', t: 'Elle entre à 14 h 00 et 0 seconde. Elle vérifie sa montre, puis la pendule du cabinet, puis vous regarde comme si vous étiez en retard de quelque chose.' },
+        { s: 'narr', if: { not: 'revient' }, t: 'Elle entre à 14 h 00 et 0 seconde. Elle vérifie sa montre, puis la pendule du cabinet, puis vous regarde comme si vous étiez en retard de quelque chose.' },
         { s: 'clemence', m: 'content', t: 'Bonjour. Parfait. J’ai pris la liberté de préparer un ordre du jour.' },
         { s: 'narr', t: 'Elle vous tend une feuille plastifiée : « 1. Présentation (4 min) — 2. Exposé du problème (6 min) — 3. Vos questions, pertinentes (12 min) — 4. Émotion, facultatif (3 min) — 5. Plan d’action (15 min) — 6. Feedback (2 min) ».' },
         { s: 'clemence', m: 'neutre', t: 'Le problème, c’est Hugo. Il dit que je contrôle tout. Je lui ai demandé trois exemples concrets d’ici vendredi.' },

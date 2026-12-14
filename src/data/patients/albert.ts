@@ -49,13 +49,35 @@ export const albert: Patient = {
     ca_va: 'À ses enfants, au téléphone, il répond toujours « ça va ».',
     croire: 'Il a honte de croire, un peu, que le pigeon est Odette.',
   },
+  // Quand Albert revient (la consultation est rejouée).
+  retour: {
+    '*': [
+      { s: 'narr', t: 'Le vieux monsieur en costume est de retour. Toujours très droit. Toujours le même sachet de boulangerie sur les genoux. Il hoche la tête, comme pour dire : « reprenons ».' },
+    ],
+    voyageur: [
+      { s: 'narr', t: 'Albert est de retour, avec deux sachets de chez Mercier cette fois. Il vous en tend un. « Brioche. Pour vous. Le pigeon n’a pas besoin de tout. »' },
+      { s: 'albert', m: 'content', t: 'Ma fille m’appelle tous les dimanches, maintenant. Elle m’a dit de revenir vous voir. Elle a dit que ça ne pouvait pas faire de mal.' },
+    ],
+    progres: [
+      { s: 'narr', t: 'Albert est de retour, à 13 h 40, avec la photo d’Odette à Vichy. Il la pose sur la table basse, face à lui, comme pour qu’elle écoute aussi.' },
+    ],
+    odette: [
+      { s: 'narr', t: 'Albert est de retour. Il a une plume grise accrochée à la boutonnière. Il dit qu’Odette — le pigeon — lui a « conseillé de revenir ».' },
+    ],
+    deratiseur: [
+      { s: 'narr', t: 'Albert est de retour. Vous ne pensiez pas le revoir. Il tient un sachet de boulangerie et un dépliant de dépigeonnage, plié en quatre, jamais utilisé.' },
+    ],
+    ferme: [
+      { s: 'narr', t: 'Albert est de retour. Il s’assoit très droit et regarde l’horloge. Il dit, très poliment : « Cette fois, on prend le temps. Si vous le voulez bien. »' },
+    ],
+  },
   start: 'accueil',
   nodes: {
     accueil: {
       phase: 'accueil',
       minutes: 2,
       lines: [
-        { s: 'narr', t: 'Un vieux monsieur en costume impeccable s’assoit très droit. Il pose sur ses genoux un sachet de boulangerie, qu’il tient comme un objet précieux.' },
+        { s: 'narr', if: { not: 'revient' }, t: 'Un vieux monsieur en costume impeccable s’assoit très droit. Il pose sur ses genoux un sachet de boulangerie, qu’il tient comme un objet précieux.' },
         { s: 'albert', m: 'neutre', t: 'Bonjour madame. Je ne vais pas vous déranger longtemps. C’est un problème pratique.' },
         { s: 'albert', m: 'neutre', t: 'J’ai un pigeon sur mon balcon. Il est là tous les jours, depuis six mois. Je voudrais m’en débarrasser.' },
         { s: 'albert', m: 'pensif', t: 'On m’a dit que vous étiez de bon conseil.' },

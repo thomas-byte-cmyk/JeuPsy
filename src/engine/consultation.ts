@@ -135,13 +135,14 @@ function resolveExit(p: Patient, st: ConsultState, depth = 0): ConsultState {
   throw new Error(`[${p.id}] le nœud ${st.nodeId} n'a pas de sortie`)
 }
 
-export function startConsultation(p: Patient, difficulty: Difficulty): ConsultState {
+/** previousEnding : la fin obtenue la dernière fois avec ce patient (s'il revient). */
+export function startConsultation(p: Patient, difficulty: Difficulty, previousEnding?: string): ConsultState {
   const base: ConsultState = {
     patientId: p.id,
     difficulty,
     nodeId: p.start,
     gauges: { ...DEFAULT_GAUGES, ...p.startGauges },
-    flags: [],
+    flags: previousEnding ? ['revient', `avant_${previousEnding}`] : [],
     counters: {},
     clues: [],
     history: [],
@@ -153,6 +154,9 @@ export function startConsultation(p: Patient, difficulty: Difficulty): ConsultSt
 }
 
 export function visibleLines(p: Patient, st: ConsultState): Line[] {
+  // Une fois la fin atteinte, les répliques du dernier nœud ont déjà été lues :
+  // on ne les renvoie plus (sinon la fin s'affichait deux fois).
+  if (st.endingId) return []
   return getNode(p, st.nodeId).lines.filter((l) => evalCondition(l.if, st))
 }
 
@@ -213,4 +217,10 @@ export const GAUGE_LABELS: Record<GaugeId, string> = {
   comprehension: 'Compréhension',
   relation: 'Alliance',
   patience: 'Patience',
+}
+
+/** Répliques « vous revoilà » à afficher avant l'accueil, si le patient revient. */
+export function returnLines(p: Patient, previousEnding?: string): Line[] {
+  if (!previousEnding || !p.retour) return []
+  return p.retour[previousEnding] ?? p.retour['*'] ?? []
 }

@@ -45,13 +45,45 @@ export const gerard: Patient = {
     utile: 'Gérard ne sait plus à quoi il sert. Il a démonté trois fois une tondeuse qui marchait.',
     peur: 'Il n’a jamais dit à Sylvie qu’il avait peur qu’elle n’ait plus besoin de lui.',
   },
+  // Quand Gérard revient (la consultation est rejouée) : il se souvient de la dernière fois.
+  retour: {
+    '*': [
+      { s: 'narr', t: 'Gérard est de retour. Même sac de courses plié en huit. Il s’assoit au même endroit, exactement, comme pour ne pas déranger le coussin.' },
+      { s: 'gerard', m: 'gene', t: 'Re-bonjour. Je reviens… parce que la dernière fois, je ne suis pas sûr d’avoir bien tout trié.' },
+    ],
+    vase: [
+      { s: 'narr', t: 'Gérard est de retour. Il porte un bol de travers, emballé dans du papier journal, qu’il pose sur la table basse avec une immense fierté.' },
+      { s: 'gerard', m: 'content', t: 'C’est moi qui l’ai fait. À la poterie. Avec Sylvie. Ça va mieux, hein ! Mais Sylvie dit que « ça ne fait pas de mal de revenir ».' },
+      { s: 'gerard', m: 'gene', t: 'Alors je reprends depuis le début, si ça ne vous dérange pas. Pour être sûr de ne rien avoir oublié.' },
+    ],
+    tri: [
+      { s: 'narr', t: 'Gérard est de retour, comme prévu, quinze jours plus tard. Il tient un sac transparent. Vide.' },
+      { s: 'gerard', m: 'gene', t: 'Vous aviez dit d’apporter mes émotions. Enfin, c’est moi qui l’avais dit. Je n’ai pas su quoi mettre dedans.' },
+    ],
+    chaussettes: [
+      { s: 'narr', t: 'Gérard est de retour. Il porte des chaussettes noires. Toutes identiques. On le devine à sa démarche : il en a encore trente-neuf paires à la maison.' },
+      { s: 'gerard', m: 'triste', t: 'Les chaussettes, ce n’était pas ça. Sylvie a mis un post-it sur les quarante paires. Le même : « Parle-moi. »' },
+    ],
+    huissier: [
+      { s: 'narr', t: 'Gérard est de retour. Il pose sur la table un procès-verbal de onze pages, agrafé.' },
+      { s: 'gerard', m: 'gene', t: 'Mon beau-frère a facturé le constat. 180 euros. Sylvie a dit que pour ce prix-là, je pouvais revenir vous voir. Deux fois.' },
+    ],
+    gene: [
+      { s: 'narr', t: 'Gérard est de retour. Il sent légèrement l’après-rasage. Il évite votre regard, et celui du bac à papier.' },
+      { s: 'gerard', m: 'gene', t: 'On ne va pas reparler de la chemise près du bac jaune. Sylvie en parle déjà assez. Avec ses copines. Et le facteur.' },
+    ],
+    duel: [
+      { s: 'narr', t: 'Gérard est de retour, les mains encore un peu grises de terre. Il a l’air d’un homme qui a perdu trois manches avec honneur.' },
+      { s: 'gerard', m: 'rire', t: 'Fabrice m’a battu trois fois. Il m’appelle « champion », maintenant. Je crois que c’est ironique. Bref. On reprend ?' },
+    ],
+  },
   start: 'accueil',
   nodes: {
     accueil: {
       phase: 'accueil',
       minutes: 2,
       lines: [
-        { s: 'narr', t: 'Un homme entre en serrant contre lui un sac de courses plié en huit. Il s’assoit tout au bord du fauteuil, comme s’il avait peur de l’abîmer.' },
+        { s: 'narr', if: { not: 'revient' }, t: 'Un homme entre en serrant contre lui un sac de courses plié en huit. Il s’assoit tout au bord du fauteuil, comme s’il avait peur de l’abîmer.' },
         { s: 'gerard', m: 'gene', t: 'Bonjour docteur. Enfin, madame. Docteure ? Je ne sais jamais. Ma femme dit que je ne sais jamais rien.' },
         { s: 'gerard', m: 'triste', t: 'Voilà. Je vais aller droit au but, comme au contrôle technique : je crois que ma femme ne m’aime plus.' },
         { s: 'gerard', m: 'triste', t: 'Hier soir, elle m’a demandé de sortir les poubelles.' },

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Choice, Line, Mood, Patient, Phase, SceneEffect } from '../engine/types'
 import {
   advance, availableChoices, choose, currentPhase, GAUGE_IDS, GAUGE_LABELS, getNode, hasChoices,
-  startConsultation, TAG_LABELS, visibleLines, type ConsultState, type Difficulty,
+  startConsultation, returnLines, TAG_LABELS, visibleLines, type ConsultState, type Difficulty,
 } from '../engine/consultation'
 import { Office } from '../art/Office'
 import { Character } from '../art/Character'
@@ -16,6 +16,8 @@ interface Props {
   psyName: string
   textSpeed: 'lente' | 'normale' | 'rapide'
   shelf: string[]
+  /** fin obtenue la dernière fois, si le patient revient */
+  previousEnding?: string
   onEnd: (st: ConsultState) => void
   onQuit: () => void
 }
@@ -44,9 +46,10 @@ function fmtClock(base: string, minutes: number) {
   return { total: t, label: `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 }
 
-export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed, shelf, onEnd, onQuit }: Props) {
-  const [st, setSt] = useState<ConsultState>(() => startConsultation(patient, difficulty))
-  const [prefix, setPrefix] = useState<Line[]>([])
+export function Consultation({ patient, slotTime, difficulty, psyName, textSpeed, shelf, previousEnding, onEnd, onQuit }: Props) {
+  const [st, setSt] = useState<ConsultState>(() => startConsultation(patient, difficulty, previousEnding))
+  // Si le patient revient, il se souvient de sa dernière visite.
+  const [prefix, setPrefix] = useState<Line[]>(() => returnLines(patient, previousEnding))
   const [lineIdx, setLineIdx] = useState(0)
   const [typed, setTyped] = useState(0)
   const [moods, setMoods] = useState<Record<string, Mood>>({})

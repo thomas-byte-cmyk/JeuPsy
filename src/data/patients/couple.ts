@@ -63,13 +63,41 @@ export const couple: Patient = {
     blagues: 'Bruno fait des blagues quand il a peur d’être rejeté.',
     tendresse: 'Ils ont perdu la tendresse « sans enjeu », celle qui ne mène nulle part.',
   },
+  // Quand Nadia et Bruno reviennent (la consultation est rejouée).
+  retour: {
+    '*': [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour. Même canapé, mêmes extrémités. Bruno vous fait un petit signe, comme à une vieille connaissance. Nadia a encore gardé son manteau.' },
+    ],
+    moratoire: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour, assis au milieu du canapé. Plus de trottinette entre eux. Ils ont une tête de lycéens convoqués.' },
+      { s: 'nadia', m: 'gene', t: 'On a désobéi.' },
+      { s: 'bruno', m: 'rire', t: 'Deux fois. Mais on revient pour faire les choses dans l’ordre, cette fois. Depuis le début.' },
+    ],
+    affiche: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour. Bruno a apporté l’affiche plastifiée « ZONE CÂLINS ». Nadia a apporté de quoi la décoller.' },
+    ],
+    en_ligne: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour. En s’asseyant, Bruno murmure « je reste en ligne ». Nadia rougit. Vous faites semblant de ne pas avoir entendu.' },
+    ],
+    grille_pain: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour. Ils sentent légèrement le pain grillé. Vous ne posez pas de question. Vraiment.' },
+    ],
+    etretat: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour, bronzés, reposés, et toujours chacun à un bout du canapé. Bruno tient une carte postale d’Étretat.' },
+      { s: 'nadia', m: 'pensif', t: 'Il a plu. On a rempli la taxe foncière face à la mer. On se dit qu’il faudrait peut-être reprendre depuis le début.' },
+    ],
+    tribunal: [
+      { s: 'narr', t: 'Nadia et Bruno sont de retour. Contre toute attente. Ils se tiennent la main et vous regardent avec une méfiance parfaitement synchronisée.' },
+      { s: 'bruno', m: 'colere', t: 'On vous laisse une deuxième chance. Mais on a notre yaourt à la vanille sur nous. Au cas où.' },
+    ],
+  },
   start: 'accueil',
   nodes: {
     accueil: {
       phase: 'accueil',
       minutes: 2,
       lines: [
-        { s: 'narr', t: 'Ils s’assoient chacun à une extrémité du canapé. Entre eux, on pourrait garer une trottinette. Bruno fait rebondir son genou. Nadia a gardé son manteau.' },
+        { s: 'narr', if: { not: 'revient' }, t: 'Ils s’assoient chacun à une extrémité du canapé. Entre eux, on pourrait garer une trottinette. Bruno fait rebondir son genou. Nadia a gardé son manteau.' },
         { s: 'bruno', m: 'content', t: 'Bonjour ! Alors on vient pour… comment dire… le dossier.' },
         { s: 'nadia', m: 'colere', t: 'Bruno.' },
         { s: 'bruno', m: 'surpris', t: 'Quoi ? C’est toi qui as choisi le mot !' },
@@ -118,8 +146,8 @@ export const couple: Patient = {
         { s: 'bruno', m: 'surpris', t: 'Ta faute ? Mais je n’ai jamais dit ça !' },
       ],
       choices: [
-        { t: 'Ici, on ne cherche pas de coupable. On cherche comment vous vous êtes perdus.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { nadia: 1, bruno: 1 } }, next: 'impots' },
-        { t: 'Bruno, qu’est-ce que vous entendez quand Nadia dit ça ?', tag: 'curiosite', fx: { comprehension: 10, count: { bruno: 1 } }, next: 'blague_bruno' },
+        { t: 'Ici, on ne cherche pas de coupable. On cherche comment vous vous êtes perdus.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { nadia: 1, bruno: 1 }, set: ['v_perdus'] }, next: 'impots' },
+        { t: 'Bruno, qu’est-ce que vous entendez quand Nadia dit ça ?', tag: 'curiosite', fx: { comprehension: 10, count: { bruno: 1 } }, next: 'bruno_entend' },
         { t: 'Nadia, vous avez le droit d’être fatiguée. C’est à lui de comprendre.', tag: 'jugement', fx: { count: { nadia: 2 }, confiance: -5 }, next: 'parti_pris' },
       ],
     },
@@ -132,8 +160,8 @@ export const couple: Patient = {
       ],
       fx: { count: { nadia: 1 } },
       choices: [
-        { t: 'Bruno, ça vous gêne de dire le mot ?', tag: 'curiosite', fx: { comprehension: 10, count: { bruno: 1 } }, next: 'blague_bruno' },
-        { t: 'Pourquoi avoir eu besoin d’un mot de code, au départ ?', tag: 'curiosite', fx: { comprehension: 10 }, next: 'impots' },
+        { t: 'Bruno, ça vous gêne de dire le mot ?', tag: 'curiosite', fx: { comprehension: 10, count: { bruno: 1 } }, next: 'bruno_gene' },
+        { t: 'Pourquoi avoir eu besoin d’un mot de code, au départ ?', tag: 'curiosite', fx: { comprehension: 10, set: ['q_code'] }, next: 'impots' },
       ],
     },
     tiroir: {
@@ -148,6 +176,9 @@ export const couple: Patient = {
       phase: 'discussion',
       fx: { clues: ['impots'] },
       lines: [
+        { s: 'narr', if: { flag: 'malentendu' }, t: 'Un long silence. Nadia cherche quelque chose à dire. N’importe quoi. Elle trouve ça :' },
+        { s: 'nadia', m: 'pensif', if: { flag: 'v_perdus' }, t: 'Comment on s’est perdus ? Dans la paperasse, je crois. Littéralement.' },
+        { s: 'nadia', m: 'gene', if: { flag: 'q_code' }, t: 'Pour les enfants, au début. Et puis le mot est resté. Et à force de dire « dossier »… on a fini par faire de la paperasse.' },
         { s: 'nadia', m: 'gene', t: 'On a fait notre déclaration d’impôts trois fois cette année.' },
         { s: 'bruno', m: 'content', t: 'On a été remboursés, cela dit. 340 euros.' },
         { s: 'nadia', m: 'rire', t: 'On est sûrement le couple le mieux déclaré de France.' },
@@ -155,7 +186,7 @@ export const couple: Patient = {
       ],
       choices: [
         { t: 'Vous venez de rire ensemble. Et vous vous êtes arrêtés ensemble.', tag: 'ecoute', fx: { comprehension: 10, relation: 15, count: { nadia: 1, bruno: 1 } }, next: 'rire_ensemble' },
-        { t: 'Quand avez-vous arrêté de vous toucher, au juste ?', tag: 'direct', fx: { comprehension: 10, bienEtre: -10 }, next: 'toucher' },
+        { t: 'Quand avez-vous arrêté de vous toucher, au juste ?', tag: 'direct', fx: { comprehension: 10, bienEtre: -10, set: ['q_toucher'] }, next: 'toucher' },
         { t: 'Il faudrait programmer un rendez-vous fixe. Le mercredi, par exemple.', tag: 'conseil', fx: { confiance: -5, bienEtre: -5 }, next: 'mercredi' },
         { t: 'Et la taxe foncière, ça se passe comment ?', tag: 'absurde', fx: { patience: -5, bienEtre: 5 }, next: 'fonciere' },
       ],
@@ -168,8 +199,8 @@ export const couple: Patient = {
         { s: 'bruno', m: 'gene', t: 'Il y avait une clause sur les dégâts des eaux qui était… assez émouvante.' },
       ],
       choices: [
-        { t: 'Le lit est devenu un bureau.', tag: 'ecoute', fx: { comprehension: 10, relation: 5 }, next: 'toucher' },
-        { t: 'Et en dehors du lit, vous vous touchez encore ?', tag: 'curiosite', fx: { comprehension: 10 }, next: 'toucher' },
+        { t: 'Le lit est devenu un bureau.', tag: 'ecoute', fx: { comprehension: 10, relation: 5, set: ['q_toucher'] }, next: 'toucher' },
+        { t: 'Et en dehors du lit, vous vous touchez encore ?', tag: 'curiosite', fx: { comprehension: 10, set: ['q_toucher'] }, next: 'toucher' },
       ],
     },
     mercredi: {
@@ -181,11 +212,28 @@ export const couple: Patient = {
       ],
       next: 'toucher',
     },
+    bruno_entend: {
+      phase: 'discussion',
+      lines: [
+        { s: 'bruno', m: 'pensif', t: 'Ce que j’entends ? Que c’est moi qui l’ai traînée ici. Ce qui est… techniquement vrai. J’ai pris le rendez-vous sur Doctolib. Avec une alarme.' },
+        { s: 'bruno', m: 'triste', t: 'Mais je ne voulais pas un tribunal. Je voulais juste… qu’on arrête de se croiser dans l’entrée.' },
+        { s: 'nadia', m: 'pensif', t: 'Tu vois, ça, tu ne me le dis jamais. Tu fais une blague, et on passe à autre chose.' },
+      ],
+      next: 'blague_bruno',
+    },
+    bruno_gene: {
+      phase: 'discussion',
+      lines: [
+        { s: 'bruno', m: 'gene', t: 'Me gêner ? Moi ? Je dis « appareil reproducteur » devant trente élèves de quatrième tous les ans. Avec un schéma. En couleur.' },
+        { s: 'nadia', m: 'pensif', t: 'Devant les élèves, oui. Devant moi, tu dis « dossier », et tu fais une blague.' },
+      ],
+      next: 'blague_bruno',
+    },
     blague_bruno: {
       phase: 'discussion',
       lines: [
         { s: 'bruno', m: 'rire', t: 'Moi ? Une blague ? Jamais. Je suis professeur de SVT. Je ne plaisante pas avec les Sciences de la Vie et de la Terre. Surtout la Vie.' },
-        { s: 'nadia', m: 'pensif', t: 'Tu vois. Tu fais ça tout le temps.' },
+        { s: 'nadia', m: 'pensif', t: 'Tu vois. Tu fais ça tout le temps. Là, encore.' },
         { s: 'bruno', m: 'gene', t: '…Oui. Bon. D’accord.' },
       ],
       fx: { count: { bruno: 1 } },
@@ -226,7 +274,17 @@ export const couple: Patient = {
         { if: { diff: ['nadia', 'bruno'], min: 3 }, next: 'bruno_ferme' },
         { if: { diff: ['bruno', 'nadia'], min: 3 }, next: 'nadia_ferme' },
       ],
-      else: 'toucher',
+      else: 'parti_pris_doux',
+    },
+    parti_pris_doux: {
+      phase: 'discussion',
+      lines: [
+        { s: 'bruno', m: 'gene', t: 'Ah. D’accord. Donc c’est à moi de comprendre. Bon. Je… je note.' },
+        { s: 'nadia', m: 'pensif', t: 'Ce n’est pas une compétition, Bruno.' },
+        { s: 'bruno', m: 'triste', t: 'Je sais. Mais j’ai l’impression d’être à 2–0.' },
+      ],
+      fx: { relation: -5 },
+      next: 'toucher',
     },
     parti_pris_bruno: {
       phase: 'exploration',
@@ -238,7 +296,7 @@ export const couple: Patient = {
       phase: 'exploration',
       lines: [
         { s: 'nadia', m: 'colere', t: 'Besoin de moi. Tout le monde a besoin de moi. Les patients, les enfants, le chat. Et maintenant lui.' },
-        { s: 'bruno', m: 'gene', t: 'Je… Je n’ai pas dit ça comme ça. Enfin, c’est elle qui l’a dit. Mais je le pense un peu. Pardon.' },
+        { s: 'bruno', m: 'gene', t: 'Je… Ce n’est pas moi qui l’ai dit, c’est la docteure. Mais je le pense un peu. Pardon.' },
         { s: 'nadia', m: 'triste', t: 'Le problème, c’est que je ne sais plus quand il a besoin de moi… ou juste envie d’un câlin.' },
       ],
       fx: { relation: -5 },
@@ -254,7 +312,7 @@ export const couple: Patient = {
       ],
       fx: { relation: -10, bienEtre: -10, set: ['bruno_vexe'] },
       choices: [
-        { t: 'Vous avez raison, Bruno. J’ai pris parti. Ce n’est pas mon rôle.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { bruno: 3 } }, next: 'toucher' },
+        { t: 'Vous avez raison, Bruno. J’ai pris parti. Ce n’est pas mon rôle.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { bruno: 3 }, set: ['excuses'] }, next: 'toucher' },
         { t: 'Bruno, regardez Nadia. Elle vient de vous défendre.', tag: 'ecoute', fx: { comprehension: 10, count: { bruno: 2 } }, next: 'defendu' },
       ],
     },
@@ -268,19 +326,29 @@ export const couple: Patient = {
       ],
       fx: { relation: -10, bienEtre: -10, set: ['nadia_vexee'] },
       choices: [
-        { t: 'Nadia, je suis allée trop vite. Votre fatigue est réelle, et elle compte.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { nadia: 3 } }, next: 'calin_demande' },
-        { t: 'Nadia, Bruno vient d’essayer de vous rattraper. Vous l’avez entendu ?', tag: 'ecoute', fx: { comprehension: 10, count: { nadia: 2 } }, next: 'defendu' },
+        { t: 'Nadia, je suis allée trop vite. Votre fatigue est réelle, et elle compte.', tag: 'empathie', fx: { confiance: 10, relation: 10, count: { nadia: 3 }, set: ['q_calin', 'excuse_nadia'] }, next: 'calin_demande' },
+        { t: 'Nadia, Bruno vient d’essayer de vous rattraper. Vous l’avez entendu ?', tag: 'ecoute', if: { not: 'defendu_vu' }, fx: { comprehension: 10, count: { nadia: 2 } }, next: 'defendu' },
+        { t: 'Tout à l’heure, Nadia, c’est vous qui défendiez Bruno. Là, c’est lui qui vous rattrape.', tag: 'ecoute', if: { flag: 'defendu_vu' }, fx: { comprehension: 10, relation: 10, count: { nadia: 2 }, set: ['q_calin', 'rattrape'] }, next: 'calin_demande' },
       ],
     },
     defendu: {
       phase: 'exploration',
       lines: [
         { s: 'narr', t: 'Un silence. Puis, presque malgré eux, ils se regardent. Pour la première fois depuis le début de la séance.' },
-        { s: 'bruno', m: 'pensif', t: 'Tu m’as défendu.' },
-        { s: 'nadia', m: 'triste', t: 'Ben oui. T’es mon idiot. Je défends mon idiot.' },
+        { s: 'bruno', m: 'pensif', if: { flag: 'bruno_vexe' }, t: 'Tu m’as défendu.' },
+        { s: 'nadia', m: 'triste', if: { flag: 'bruno_vexe' }, t: 'Ben oui. T’es mon idiot. Je défends mon idiot.' },
+        { s: 'nadia', m: 'pensif', if: { not: 'bruno_vexe' }, t: 'Tu as essayé de me rattraper.' },
+        { s: 'bruno', m: 'triste', if: { not: 'bruno_vexe' }, t: 'Ben oui. T’es ma râleuse. Je rattrape ma râleuse.' },
       ],
-      fx: { relation: 15, bienEtre: 10, set: ['regard'] },
-      next: 'toucher',
+      fx: { relation: 15, bienEtre: 10, set: ['regard', 'defendu_vu'] },
+      next: 'apres_defendu',
+    },
+    apres_defendu: {
+      phase: 'exploration',
+      lines: [],
+      // si on a déjà parlé des nuits et du toucher, on ne revient pas en arrière
+      branch: [{ if: { flag: 'vu_nuit' }, next: 'calin_demande' }],
+      else: 'toucher',
     },
     rire_ensemble: {
       phase: 'exploration',
@@ -289,6 +357,7 @@ export const couple: Patient = {
         { s: 'nadia', m: 'triste', t: 'Avant, on riait tout le temps. Au lit, surtout. Il y a eu cette fois avec le sommier, tu te souviens ?' },
         { s: 'bruno', m: 'rire', t: 'Le sommier ! Les voisins ont cru à un tremblement de terre. Ils ont appelé la mairie.' },
         { s: 'nadia', m: 'rire', t: 'Et maintenant, on rit… des impôts.' },
+        { s: 'bruno', m: 'triste', t: 'Faut dire qu’on ne se voit plus beaucoup. Depuis que tu es de nuit.' },
       ],
       fx: { set: ['souvenir'], bienEtre: 10 },
       next: 'nuit',
@@ -296,6 +365,8 @@ export const couple: Patient = {
     toucher: {
       phase: 'exploration',
       lines: [
+        { s: 'bruno', m: 'pensif', if: { flag: 'excuses' }, t: '…Bon. D’accord. J’accepte les excuses. Provisoirement.' },
+        { s: 'psy', if: { not: 'q_toucher' }, t: 'Et la tendresse, au quotidien ? Les gestes, le toucher… ça ressemble à quoi, chez vous ?' },
         { s: 'nadia', m: 'pensif', t: 'Le dernier vrai câlin… je ne sais plus. Il y a des bisous. Le matin. Quand je rentre et qu’il part.' },
         { s: 'bruno', m: 'triste', t: 'On se croise dans l’entrée. Elle me dit « bonne nuit » à 7 h du matin, je lui dis « bonne journée » à 7 h du matin. C’est très perturbant pour le chat.' },
       ],
@@ -303,14 +374,14 @@ export const couple: Patient = {
     },
     nuit: {
       phase: 'exploration',
-      fx: { clues: ['nuit'] },
+      fx: { clues: ['nuit'], set: ['vu_nuit'] },
       lines: [
         { s: 'nadia', m: 'triste', t: 'Je travaille de nuit depuis deux ans. Je rentre, la maison se réveille. Je dors, la maison vit. Quand je me lève, tout le monde est fatigué.' },
         { s: 'nadia', m: 'pensif', t: 'Et le week-end, quand on pourrait… je suis en décalage. Mon corps croit qu’il est 3 h du matin un mardi.' },
       ],
       choices: [
-        { t: 'Votre corps vit dans un autre fuseau horaire que le sien.', tag: 'ecoute', fx: { comprehension: 10, relation: 5, count: { nadia: 1 } }, next: 'calin_demande' },
-        { t: 'Et quand Bruno vous prend dans ses bras, qu’est-ce qui se passe en vous ?', tag: 'curiosite', fx: { comprehension: 15, count: { nadia: 1 } }, next: 'calin_demande' },
+        { t: 'Votre corps vit dans un autre fuseau horaire que le sien.', tag: 'ecoute', fx: { comprehension: 10, relation: 5, count: { nadia: 1 }, set: ['q_calin', 'fuseau'] }, next: 'calin_demande' },
+        { t: 'Et quand Bruno vous prend dans ses bras, qu’est-ce qui se passe en vous ?', tag: 'curiosite', fx: { comprehension: 15, count: { nadia: 1 }, set: ['q_calin'] }, next: 'calin_demande' },
         { t: 'Il faudrait peut-être changer de service, non ?', tag: 'conseil', fx: { confiance: -10, count: { bruno: 1 } }, next: 'service' },
         { t: 'Nadia, la fatigue n’explique pas tout. Bruno a besoin de vous, lui aussi.', tag: 'jugement', if: { not: 'nadia_vexee' }, fx: { confiance: -5, count: { bruno: 3 } }, next: 'parti_pris_bruno' },
       ],
@@ -328,6 +399,7 @@ export const couple: Patient = {
     nadia_recule: {
       phase: 'exploration',
       next: 'calin_demande',
+      fx: { set: ['q_calin'] },
       lines: [
         { s: 'nadia', m: 'larmes', t: 'Je ne recule pas parce que je ne t’aime pas. Je recule parce que…' },
       ],
@@ -336,6 +408,10 @@ export const couple: Patient = {
       phase: 'exploration',
       fx: { clues: ['calin'] },
       lines: [
+        { s: 'nadia', m: 'pensif', if: { flag: 'fuseau' }, t: 'Un autre fuseau horaire… Oui. C’est exactement ça. Et quand il me prend dans ses bras, c’est encore pire.' },
+        { s: 'nadia', m: 'triste', if: { flag: 'excuse_nadia' }, t: '…Merci. Elle compte. Mais elle me sert aussi d’excuse, parfois. Je vais vous dire pour quoi.' },
+        { s: 'nadia', m: 'pensif', if: { flag: 'rattrape' }, t: '…Oui. Je l’ai entendu. Et c’est justement ça, le problème. Je vais vous expliquer.' },
+        { s: 'psy', if: { not: 'q_calin' }, t: 'Nadia, quand Bruno vous prend dans ses bras… qu’est-ce qui se passe, pour vous ?' },
         { s: 'nadia', m: 'triste', t: 'Quand il me prend dans ses bras, je me raidis. Parce que je me dis : ça y est, c’est une demande. Et je suis trop fatiguée pour dire oui. Et je me sens nulle de dire non.' },
         { s: 'nadia', m: 'larmes', t: 'Alors j’évite les câlins. Tous. Même ceux qui ne demandent rien. Et il n’y en a plus aucun.' },
         { s: 'bruno', m: 'surpris', t: 'Mais… certains de mes câlins ne demandaient rien. Je te jure. Certains, c’était juste… des câlins.' },
@@ -424,9 +500,12 @@ export const couple: Patient = {
       phase: 'conclusion',
       lines: [
         { s: 'nadia', m: 'pensif', t: 'Un mot à nous…' },
-        { s: 'bruno', m: 'rire', t: '« Tremblement de terre » ? En souvenir du sommier ?' },
-        { s: 'nadia', m: 'rire', t: 'Ou « je reste en ligne ».' },
-        { s: 'bruno', m: 'content', t: '« Je reste en ligne. » Oui. Ça, c’est nous.' },
+        { s: 'bruno', m: 'rire', if: { flag: 'souvenir' }, t: '« Tremblement de terre » ? En souvenir du sommier ?' },
+        { s: 'nadia', m: 'rire', if: { flag: 'souvenir' }, t: 'Les voisins rappelleraient la mairie.' },
+        { s: 'nadia', m: 'rire', if: { flag: 'repondeur' }, t: 'Ou « je reste en ligne ».' },
+        { s: 'bruno', m: 'content', if: { flag: 'repondeur' }, t: '« Je reste en ligne. » Oui. Ça, c’est nous.' },
+        { s: 'bruno', m: 'pensif', if: { not: 'repondeur' }, t: 'Ou… « je reste en ligne ». Comme au téléphone, quand on n’a pas envie de raccrocher.' },
+        { s: 'nadia', m: 'content', if: { not: 'repondeur' }, t: '« Je reste en ligne. » Oui. Ça, c’est nous.' },
       ],
       ending: 'en_ligne',
     },

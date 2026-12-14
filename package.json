@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "verifier": "tsx scripts/verifier-arbres.ts",
-    "jouer": "vite --open"
+    "jouer": "vite --open",
+    "enchainements": "tsx scripts/transitions.ts"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",

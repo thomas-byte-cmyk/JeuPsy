@@ -48,13 +48,40 @@ export const jeanmichel: Patient = {
     silence: 'Il n’a jamais supporté plus de trois secondes de silence.',
     josiane: 'Josiane parle, elle aussi. Mais il ne l’entend plus : il prépare sa prochaine phrase.',
   },
+  // Quand Jean-Michel revient (la consultation est rejouée).
+  retour: {
+    '*': [
+      { s: 'narr', t: 'Jean-Michel est de retour. Il parle déjà dans l’escalier. Il reprend exactement là où il s’était arrêté la dernière fois. Vous ne vous souvenez pas où c’était. Lui, si.' },
+    ],
+    horloge: [
+      { s: 'narr', t: 'Jean-Michel est de retour. Il entre. Il s’assoit. Il ne dit rien pendant quatre secondes. Puis il regarde l’horloge, satisfait, comme un sportif qui vient de battre son record.' },
+      { s: 'jm', m: 'content', t: 'Quatre secondes ! Josiane dit que je progresse. Elle m’a envoyé ici pour « l’entretien des acquis ». Comme une voiture.' },
+    ],
+    une_question: [
+      { s: 'narr', t: 'Jean-Michel est de retour. Il a noté sa question du soir sur la paume de sa main, pour ne pas l’oublier : « Et toi ? ».' },
+    ],
+    baton: [
+      { s: 'narr', t: 'Jean-Michel est de retour. Il tient le bâton de parole verni, gravé « J & J — 1983 ». Il vous le tend. Puis il le reprend. Puis il vous le tend.' },
+      { s: 'jm', m: 'rire', t: 'Pardon. L’habitude. Josiane a dû le cacher dans le congélateur.' },
+    ],
+    baton_pluie: [
+      { s: 'narr', t: 'Jean-Michel est de retour. Vous l’entendez arriver de loin : « shhhhhhhh ». Le bâton de pluie dépasse de sa poche.' },
+    ],
+    tangente: [
+      { s: 'narr', t: 'Jean-Michel est de retour, ravi. Il a apporté des photos du ferry de 1987. Quarante-deux photos. Il vous dit qu’il a gardé « les meilleures » pour la fin.' },
+    ],
+    mime: [
+      { s: 'narr', t: 'Jean-Michel est de retour. Il entre sans un mot, mime « bonjour », mime « ficus », mime « mon beau-frère avait le même », puis s’effondre sur le canapé.' },
+      { s: 'jm', m: 'triste', t: 'J’en peux plus. Josiane non plus. Elle m’a dit : « Reparle. Mais pas trop. » C’est quoi, « pas trop » ?' },
+    ],
+  },
   start: 'accueil',
   nodes: {
     accueil: {
       phase: 'accueil',
       minutes: 2,
       lines: [
-        { s: 'narr', t: 'Il entre en parlant. Vous ne savez pas depuis quand il parle. Probablement depuis le parking.' },
+        { s: 'narr', if: { not: 'revient' }, t: 'Il entre en parlant. Vous ne savez pas depuis quand il parle. Probablement depuis le parking.' },
         { s: 'jm', m: 'rire', t: '— et c’est là que j’ai dit au garçon : « Un café, mais pas un café comme à Longchamp en 1987, hein ! » Bonjour madame ! Quel beau cabinet ! C’est un ficus ? Mon beau-frère avait un ficus.' },
         { s: 'psy', t: 'Bonjour. Asseyez-vous. Qu’est-ce qui vous amène ?' },
         { s: 'jm', m: 'content', t: 'Ah ! Excellente question ! Ce qui m’amène. Alors, il faut remonter un peu. Vous connaissez Cabourg ? Non ? En 1987, j’étais au ferry pour Newhaven — enfin, non, Newhaven c’est après, d’abord il y a eu le poireau —' },

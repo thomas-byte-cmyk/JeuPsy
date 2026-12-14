@@ -13,6 +13,8 @@ export interface PatientRecord {
   bestStars: number
   endings: string[]
   bestClues: number
+  /** dernière fin obtenue (pour que le patient se souvienne de sa dernière visite) */
+  lastEnding?: string
 }
 
 export interface DayReport {
@@ -161,6 +163,7 @@ export function recordConsultation(save: SaveData, r: ConsultResult): { save: Sa
         plays: prev.plays + 1,
         bestStars: Math.max(prev.bestStars, r.stars),
         endings: Array.from(new Set([...prev.endings, r.endingId])),
+        lastEnding: r.endingId,
         bestClues: Math.max(prev.bestClues, r.clues),
       },
     },
@@ -203,4 +206,11 @@ export function recordConsultation(save: SaveData, r: ConsultResult): { save: Sa
     for (const id of unlocked) next.achievements[id] = Date.now()
   }
   return { save: next, unlocked, dayCompleted }
+}
+
+/** La fin de la dernière visite de ce patient, s'il est déjà venu. */
+export function previousEnding(save: SaveData, patientId: string): string | undefined {
+  const r = save.records[patientId]
+  if (!r || !r.plays) return undefined
+  return r.lastEnding ?? r.endings[r.endings.length - 1]
 }
