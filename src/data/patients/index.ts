@@ -4,8 +4,13 @@ import { clemence } from './clemence'
 import { couple } from './couple'
 import { jeanmichel } from './jeanmichel'
 import { albert } from './albert'
+import { philippe } from './philippe'
+import { aurelie } from './aurelie'
+import { kevin } from './kevin'
+import { thibault } from './thibault'
+import { yann } from './yann'
 
 /** Registre des patients. Ajouter ici chaque nouveau fichier patient. */
-export const PATIENTS: Patient[] = [gerard, clemence, jeanmichel, couple, albert]
+export const PATIENTS: Patient[] = [gerard, clemence, jeanmichel, couple, albert, philippe, aurelie, kevin, thibault, yann]
 
 export const PATIENT_BY_ID: Record<string, Patient> = Object.fromEntries(PATIENTS.map((p) => [p.id, p]))

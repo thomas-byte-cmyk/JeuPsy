@@ -108,6 +108,36 @@ export const ACHIEVEMENTS: Achievement[] = [
     check: ({ save }) => allEndings(save) >= 12,
   },
   {
+    id: 'collection2', icon: '📚', title: 'Archiviste du divan',
+    desc: 'Découvrir 30 fins différentes.',
+    check: ({ save }) => allEndings(save) >= 30,
+  },
+  {
+    id: 'grillepain', icon: '🍞', title: 'Le sens du grille-pain',
+    desc: 'Aider Philippe à retrouver un peu de sens. Et des toasts.',
+    check: ({ result }) => result.patientId === 'philippe' && result.stars === 3,
+  },
+  {
+    id: 'charge', icon: '📜', title: 'Charge mentale partagée',
+    desc: 'Aider Aurélie à ne plus porter la liste toute seule.',
+    check: ({ result }) => result.patientId === 'aurelie' && result.stars === 3,
+  },
+  {
+    id: 'chevalier', icon: '🛗', title: 'Le chevalier du 4e étage',
+    desc: 'Aider Kévin à ranger son livre de 1974.',
+    check: ({ result }) => result.patientId === 'kevin' && result.stars === 3,
+  },
+  {
+    id: 'chateau', icon: '🏰', title: 'Très bien. Point.',
+    desc: 'Apprendre à Thibault à ne rien mesurer.',
+    check: ({ result }) => result.patientId === 'thibault' && result.stars === 3,
+  },
+  {
+    id: 'twingo', icon: '🚗', title: 'Mission terminée, tonton',
+    desc: 'Faire rentrer la Twingo jaune au garage.',
+    check: ({ result }) => result.patientId === 'yann' && result.stars === 3,
+  },
+  {
     id: 'experte', icon: '🎓', title: 'Cheffe de service',
     desc: 'Obtenir trois étoiles en difficulté Experte.',
     check: ({ result }) => result.difficulty === 'experte' && result.stars === 3,

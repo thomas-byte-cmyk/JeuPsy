@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CALENDAR, COMING_SOON } from '../data/calendar'
+import { CALENDAR, COMING_SOON, WEEKS } from '../data/calendar'
 import { PATIENT_BY_ID, PATIENTS } from '../data/patients'
 import { ACHIEVEMENTS } from '../data/achievements'
 import { computeFatigue, fatigueLabel, isDayDone, isDayUnlocked, isDone, type SaveData } from '../engine/progression'
@@ -14,6 +14,7 @@ interface Props {
   onBack: () => void
   onAchievements: () => void
   onDayReport: (dayId: string) => void
+  onWeekReport: (week: number) => void
   onDismissIntro: () => void
 }
 
@@ -29,7 +30,7 @@ const QUOTES = [
   '« Rappel : la boîte de mouchoirs n’est pas un objet décoratif. »',
 ]
 
-export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onDismissIntro }: Props) {
+export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onWeekReport, onDismissIntro }: Props) {
   const firstOpen = CALENDAR.findIndex((_, i) => isDayUnlocked(save, i) && !isDayDone(save, i))
   const [day, setDay] = useState(firstOpen === -1 ? CALENDAR.length - 1 : firstOpen)
   const [dossier, setDossier] = useState<{ p: Patient; time: string } | null>(null)
@@ -47,8 +48,32 @@ export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onD
       <div className="planner">
         {/* PAGE GAUCHE */}
         <section className="page left">
+          {WEEKS.length > 1 && (
+            <div className="week-tabs">
+              {WEEKS.map((w) => {
+                const first = CALENDAR.findIndex((c) => c.week === w)
+                const unlocked = isDayUnlocked(save, first)
+                return (
+                  <button
+                    key={w}
+                    className={`week-tab ${d.week === w ? 'active' : ''} ${unlocked ? '' : 'locked'}`}
+                    onClick={() => {
+                      if (!unlocked) return
+                      sfx.page()
+                      const open = CALENDAR.findIndex((c, i) => c.week === w && !isDayDone(save, i))
+                      setDay(open === -1 ? first : open)
+                    }}
+                    title={unlocked ? `Semaine ${w}` : 'Terminez la semaine précédente'}
+                  >
+                    {unlocked ? `Semaine ${w}` : `🔒 Semaine ${w}`}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <div className="tabs">
             {CALENDAR.map((c, i) => {
+              if (c.week !== d.week) return null
               const unlocked = isDayUnlocked(save, i)
               return (
                 <button
@@ -65,9 +90,6 @@ export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onD
                 </button>
               )
             })}
-            <button className="tab locked" title="Bientôt">
-              Sem. pro.
-            </button>
           </div>
           <h2 className="day-title">
             {d.label} <span>{d.date}</span>
@@ -116,6 +138,11 @@ export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onD
           {isDayDone(save, day) && save.dayReports[d.id] && (
             <button className="btn small" onClick={() => onDayReport(d.id)}>
               📋 Revoir le bilan de la journée
+            </button>
+          )}
+          {CALENDAR.every((c, i) => c.week !== d.week || isDayDone(save, i)) && (
+            <button className="btn small" onClick={() => onWeekReport(d.week)}>
+              🏁 Bilan de la semaine {d.week}
             </button>
           )}
           <blockquote className="quote">
@@ -186,6 +213,8 @@ export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onD
               ))}
             </ul>
           )}
+          {COMING_SOON.length > 0 && (
+            <>
           <h3>Liste d’attente</h3>
           <div className="waiting">
             {COMING_SOON.map((c, i) => (
@@ -195,6 +224,8 @@ export function Agenda({ save, onStart, onBack, onAchievements, onDayReport, onD
               </div>
             ))}
           </div>
+            </>
+          )}
         </section>
       </div>
 

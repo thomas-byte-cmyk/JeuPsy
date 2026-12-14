@@ -2213,3 +2213,138 @@ button {
   letter-spacing: 0.1em;
   color: var(--sage);
 }
+
+/* ───────────────────────── Fin de semaine ───────────────────────── */
+.week-card {
+  max-width: 760px;
+}
+.week-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0.6rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 3px dashed var(--coral);
+  border-radius: 14px;
+  background: rgba(224, 122, 95, 0.08);
+  transform: rotate(-0.8deg);
+}
+.week-rank-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.week-rank strong {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  color: var(--coral);
+}
+.week-rank em {
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  text-align: center;
+}
+.stars.big {
+  font-size: 1.3rem;
+  margin-top: 0.2rem;
+}
+.week-sub {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  margin: 0.4rem 0;
+}
+.week-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.week-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  text-align: left;
+}
+.week-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.week-info em {
+  font-size: 0.88rem;
+  opacity: 0.8;
+}
+.week-reward {
+  font-size: 1.5rem;
+}
+.final-note {
+  margin: 1rem auto 0.4rem;
+  max-width: 34rem;
+  padding: 1rem 1.2rem;
+  background: #fff8e8;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  transform: rotate(1deg);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.final-note p {
+  margin: 0.3rem 0;
+}
+.final-sign {
+  text-align: right;
+  color: var(--coral);
+}
+.week-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.replay-hint {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+@media (max-width: 520px) {
+  .week-list li {
+    grid-template-columns: auto 1fr auto;
+  }
+  .week-list .stars {
+    display: none;
+  }
+  .week-rank strong {
+    font-size: 1.4rem;
+  }
+}
+.week-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.week-tab {
+  font-family: var(--display);
+  font-size: 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.15rem 0.8rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.week-tab.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.week-tab.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

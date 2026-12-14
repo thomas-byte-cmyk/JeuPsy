@@ -1,4 +1,4 @@
-import { CALENDAR } from '../data/calendar'
+import { CALENDAR, lastDayOfWeek } from '../data/calendar'
 import { PATIENT_BY_ID } from '../data/patients'
 import { fatigueLabel, type SaveData } from '../engine/progression'
 import { Portrait } from '../ui/Portrait'
@@ -11,12 +11,13 @@ const EVENINGS = [
   [101, 'Ce soir : vous vous allongez sur votre propre canapé et vous vous demandez « depuis quand ça dure ? ». Depuis ce matin 9 h.'],
 ] as const
 
-export function DayReport({ save, dayId, onClose }: { save: SaveData; dayId: string; onClose: () => void }) {
+export function DayReport({ save, dayId, onClose, onWeekReport }: { save: SaveData; dayId: string; onClose: () => void; onWeekReport: (week: number) => void }) {
   const day = CALENDAR.find((d) => d.id === dayId)!
   const report = save.dayReports[dayId]
   const results = (save.dayResults[dayId] ?? []).filter((r, i, arr) => arr.findIndex((x) => x.patientId === r.patientId) === i)
   const evening = EVENINGS.find(([max]) => report.fatigue < max)![1]
-  const next = CALENDAR[CALENDAR.findIndex((d) => d.id === dayId) + 1]
+  const endOfWeek = lastDayOfWeek(day.week).id === dayId
+  const next = endOfWeek ? undefined : CALENDAR[CALENDAR.findIndex((d) => d.id === dayId) + 1]
 
   return (
     <div className="day-screen">
@@ -64,11 +65,17 @@ export function DayReport({ save, dayId, onClose }: { save: SaveData; dayId: str
             📅 <b>{next.label}</b> est maintenant ouvert dans l’agenda.
           </p>
         ) : (
-          <p className="next-day">🎉 Semaine terminée ! Les patients de la liste d’attente arrivent bientôt… (et vous pouvez rejouer chaque séance pour découvrir toutes les fins).</p>
+          <p className="next-day">🎉 C’était le dernier jour de la semaine {day.week} !</p>
         )}
-        <button className="btn primary big" onClick={onClose}>
-          Rentrer à la maison
-        </button>
+        {endOfWeek ? (
+          <button className="btn primary big" onClick={() => onWeekReport(day.week)}>
+            Voir le bilan de la semaine →
+          </button>
+        ) : (
+          <button className="btn primary big" onClick={onClose}>
+            Rentrer à la maison
+          </button>
+        )}
       </div>
     </div>
   )

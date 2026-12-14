@@ -2,7 +2,8 @@
 
 Un petit jeu narratif humoristique : on incarne une psychologue-sexologue qui reçoit ses patients dans son cabinet (inspiré du vrai), on choisit ses réponses, et chaque choix fait bouger cinq jauges (confiance, bien-être, compréhension, alliance… et patience de la psy). Chaque consultation a plusieurs fins.
 
-- 5 consultations complètes : Gérard (le mari incompris), Clémence (la reine du contrôle), Jean-Michel (le patient qui parle trop), Nadia & Bruno (le couple en panne) et Albert (le patient mystérieux). 5 autres patients attendent dans la « liste d’attente ».
+- 10 consultations complètes sur une semaine (du lundi au vendredi) : Gérard, Clémence, Jean-Michel, Nadia & Bruno, Albert, Philippe, Aurélie, Thibault, Kévin et Yann. La semaine se termine par un bilan, un titre pour la psy et un mot de la fin (modifiable dans `src/data/config.ts`).
+- Quand on rejoue un patient, il se souvient de sa visite précédente.
 - 29 fins différentes, 19 succès, une étagère de souvenirs, un agenda sur 3 jours, un bilan de fin de journée avec la fatigue de la psy.
 - 3 niveaux de difficulté (Stagiaire, Titulaire, Cheffe de service).
 - Ordinateur, tablette et téléphone. Sauvegarde automatique dans le navigateur. Aucun serveur, aucune IA : tout est écrit à l’avance.
@@ -74,6 +75,8 @@ Les dialogues sont des **données**, séparées du moteur. Tout se passe dans `s
 4. Chaque choix a un `tag` (écoute, empathie, curiosité, conseil, jugement, absurde, silence, direct) et des effets `fx` : `{ confiance: 10, comprehension: 5, set: ['un_drapeau'], clues: ['un_indice'] }`.
 5. Écrivez les fins dans `endings` (titre, type, étoiles, épilogue, diagnostic, règlement, objet-souvenir).
 6. Ajoutez le patient dans `src/data/patients/index.ts` et un créneau dans `src/data/calendar.ts`.
+7. Écrivez ses répliques de retour (`retour`) : ce qu’il dit quand il revient, selon la fin précédente.
+8. Lancez `npm run verifier`, puis `npm run enchainements -- philippe` pour relire chaque transition de dialogue.
 7. Lancez `npm run verifier` : le script signale les nœuds orphelins, les fins jamais atteintes, les impasses et les boucles.
 
 Les textes de personnalisation (nom sur la plaque, dédicace) sont dans `src/data/config.ts`.
