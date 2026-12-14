@@ -143,12 +143,12 @@ export interface Ending {
 export interface Look {
   skin: string
   hair: string
-  hairStyle: 'court' | 'chauve' | 'degarni' | 'chignon' | 'long' | 'queue' | 'boucles' | 'carre' | 'meche' | 'blanc'
+  hairStyle: 'court' | 'chauve' | 'degarni' | 'chignon' | 'long' | 'queue' | 'boucles' | 'carre' | 'meche' | 'blanc' | 'milong'
   outfit: string
   outfit2?: string
   facial?: 'moustache' | 'barbe' | 'bouc' | 'none'
   accessories?: Array<
-    'lunettes' | 'lunettes-rondes' | 'cravate' | 'noeud-pap' | 'boucles-oreilles' | 'echarpe' | 'collier' | 'casquette' | 'beret' | 'stylo' | 'gilet'
+    'lunettes' | 'lunettes-rondes' | 'cravate' | 'noeud-pap' | 'boucles-oreilles' | 'echarpe' | 'collier' | 'casquette' | 'beret' | 'stylo' | 'gilet' | 'lunettes-roses' | 'medaillon' | 'leopard'
   >
   /** carrure : 'fin', 'moyen', 'large' */
   build?: 'fin' | 'moyen' | 'large'

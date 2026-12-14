@@ -53,6 +53,26 @@ export function Character({ look, mood, talking, flip, x, y, scale = 1, dim }: P
             stroke={INK}
             strokeWidth="3"
           />
+          {acc.has('leopard') && (
+            <g>
+              <clipPath id="torse-leo">
+                <path d={`M${100 - sw} 260 L${100 - sw} 168 Q${100 - sw} 132 ${100 - sw + 26} 128 L${100 + sw - 26} 128 Q${100 + sw} 132 ${100 + sw} 168 L${100 + sw} 260 Z`} />
+              </clipPath>
+              <g clipPath="url(#torse-leo)">
+                {Array.from({ length: 48 }, (_, i) => {
+                  const col = i % 8
+                  const row = Math.floor(i / 8)
+                  const cx = 44 + col * 16 + (row % 2) * 8
+                  const cy = 136 + row * 21
+                  return (
+                    <g key={i} transform={`translate(${cx} ${cy}) rotate(${(i * 53) % 180})`}>
+                      <path d="M-5 -1 Q-4 -5 0 -4.5 M1 -4 Q5 -3 5 1 M4 3 Q1 5 -2 4 M-4 3 Q-6 1 -5 -1" fill="none" stroke="#4E453C" strokeWidth="2.6" strokeLinecap="round" />
+                    </g>
+                  )
+                })}
+              </g>
+            </g>
+          )}
           {acc.has('gilet') && (
             <>
               <path d={`M86 130 L100 190 L114 130 Z`} fill={outfit2} stroke={INK} strokeWidth="2.5" />
@@ -73,6 +93,13 @@ export function Character({ look, mood, talking, flip, x, y, scale = 1, dim }: P
           )}
           {acc.has('collier') && (
             <path d="M80 134 Q100 168 120 134" fill="none" stroke="#F7F3E8" strokeWidth="4" strokeDasharray="0.1 7" strokeLinecap="round" />
+          )}
+          {acc.has('medaillon') && (
+            <g>
+              <path d="M86 132 Q100 186 114 132" fill="none" stroke="#D4A62A" strokeWidth="1.8" />
+              <circle cx="100" cy="176" r="7" fill="#E9C46A" stroke={INK} strokeWidth="2" />
+              <circle cx="100" cy="176" r="3" fill="none" stroke="#B8860B" strokeWidth="1.2" />
+            </g>
           )}
           {acc.has('echarpe') && <path d="M74 128 Q100 150 126 128 L124 144 Q100 162 76 144 Z" fill="#E07A5F" stroke={INK} strokeWidth="2.5" />}
           {acc.has('stylo') && (
@@ -130,6 +157,14 @@ export function Character({ look, mood, talking, flip, x, y, scale = 1, dim }: P
                 <path d="M94 80 L106 80" fill="none" />
               </g>
             )}
+            {acc.has('lunettes-roses') && (
+              <g fill="rgba(255,220,220,.22)" stroke="#D9576B" strokeWidth="3.6">
+                <path d="M62 74 Q62 68 70 68 L92 68 Q96 68 96 74 L95 88 Q94 96 84 96 L72 96 Q63 96 63 88 Z" />
+                <path d="M138 74 Q138 68 130 68 L108 68 Q104 68 104 74 L105 88 Q106 96 116 96 L128 96 Q137 96 137 88 Z" />
+                <path d="M96 76 Q100 72 104 76" fill="none" />
+                <path d="M62 74 L54 78 M138 74 L146 78" fill="none" strokeWidth="3" />
+              </g>
+            )}
             {acc.has('lunettes-rondes') && (
               <g fill="rgba(255,255,255,.18)" stroke={INK} strokeWidth="2.6">
                 <circle cx="81" cy="82" r="14" />
@@ -162,6 +197,15 @@ function HairBack({ look, hairDark }: { look: Look; hairDark: string }) {
   switch (look.hairStyle) {
     case 'long':
       return <path d="M50 70 Q48 22 100 20 Q152 22 150 70 L156 160 Q100 176 44 160 Z" fill={h} stroke={INK} strokeWidth="3" />
+    case 'milong':
+      return (
+        <path
+          d="M50 70 Q46 20 100 18 Q154 20 150 70 L154 136 Q158 150 146 152 Q120 148 100 150 Q80 148 54 152 Q42 150 46 136 Z"
+          fill={h}
+          stroke={INK}
+          strokeWidth="3"
+        />
+      )
     case 'carre':
       return <path d="M50 72 Q48 22 100 20 Q152 22 150 72 L152 122 Q100 132 48 122 Z" fill={h} stroke={INK} strokeWidth="3" />
     case 'boucles':
@@ -218,6 +262,22 @@ function HairFront({ look, hairDark }: { look: Look; hairDark: string }) {
     case 'queue':
       return (
         <path d="M54 80 Q50 28 100 28 Q150 28 146 80 Q140 54 112 50 Q100 60 86 50 Q60 54 54 80 Z" fill={h} stroke={INK} strokeWidth="3" />
+      )
+    case 'milong':
+      return (
+        <g>
+          <path
+            d="M52 96 Q44 30 98 26 Q154 26 148 96 Q144 64 132 50 Q116 58 96 46 Q78 60 62 58 Q54 72 52 96 Z"
+            fill={h}
+            stroke={INK}
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          {/* racines plus foncées et raie sur le côté */}
+          <path d="M70 34 Q96 24 126 32 Q112 30 96 46 Q86 36 70 34 Z" fill={hairDark} opacity=".55" />
+          <path d="M96 46 Q100 34 104 28" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" opacity=".5" />
+          <path d="M62 70 Q60 100 64 124 M138 70 Q142 100 136 124" fill="none" stroke={hairDark} strokeWidth="2" opacity=".6" />
+        </g>
       )
     case 'long':
     case 'carre':
