@@ -190,6 +190,11 @@ export interface Patient {
   decor: Decor
   startGauges?: Partial<Gauges>
   start: string
+  /**
+   * Répliques d'accueil quand le patient revient (consultation rejouée), selon la fin précédente.
+   * Clé '*' : par défaut. Le flag « revient » est posé, et « avant_<fin> ».
+   */
+  retour?: Record<string, Line[]>
   nodes: Record<string, DialogueNode>
   endings: Record<string, Ending>
   /** indices à découvrir, affichés dans le carnet */

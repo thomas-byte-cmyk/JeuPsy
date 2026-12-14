@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Patient } from './engine/types'
 import { getEnding, type ConsultState } from './engine/consultation'
-import { buildResult, eraseSave, isDone, loadSave, newSave, recordConsultation, writeSave, type SaveData } from './engine/progression'
+import { buildResult, eraseSave, isDone, loadSave, newSave, previousEnding, recordConsultation, writeSave, type SaveData } from './engine/progression'
 import { setSound } from './audio'
 import { Title } from './screens/Title'
 import { Agenda } from './screens/Agenda'
@@ -82,6 +82,7 @@ export default function App() {
           psyName={save.psyName}
           textSpeed={save.textSpeed}
           shelf={save.rewards.map((r) => r.icon)}
+          previousEnding={previousEnding(save, screen.patient.id)}
           onEnd={endConsult(screen.patient, screen.time, screen.replay)}
           onQuit={() => go({ id: 'agenda' })}
         />

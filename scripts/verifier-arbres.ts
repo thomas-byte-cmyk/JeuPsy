@@ -12,7 +12,7 @@ import { PATIENTS } from '../src/data/patients/index'
 import { CALENDAR } from '../src/data/calendar'
 import { COMMON_ENDINGS } from '../src/data/commonEndings'
 import {
-  advance, availableChoices, choose, getNode, hasChoices, startConsultation,
+  advance, availableChoices, choose, getNode, hasChoices, startConsultation, visibleLines,
   type ConsultState, type Difficulty,
 } from '../src/engine/consultation'
 import type { Patient } from '../src/engine/types'
@@ -58,6 +58,19 @@ function staticChecks(p: Patient) {
   for (const e of Object.keys(p.endings)) if (!usedEndings.has(e)) err(p.id, `fin jamais utilisée : ${e}`)
   for (const c of usedClues) if (!p.clues[c]) err(p.id, `indice inconnu : ${c}`)
   for (const c of Object.keys(p.clues)) if (!usedClues.has(c)) err(p.id, `indice jamais découvert : ${c}`)
+  // mémoire des visites : répliques « vous revoilà »
+  if (!p.retour) warn(p.id, 'pas de répliques de retour (le patient oublie qu’il est déjà venu)')
+  else {
+    if (!p.retour['*']) err(p.id, 'retour : il manque les répliques par défaut (clé « * »)')
+    for (const [k, ls] of Object.entries(p.retour)) {
+      if (k !== '*' && !p.endings[k]) err(p.id, `retour : fin inconnue « ${k} »`)
+      for (const l of ls) if (!speakers.has(l.s)) err(p.id, `retour ${k} : personnage inconnu « ${l.s} »`)
+    }
+    for (const e of Object.keys(p.endings)) if (!p.retour[e]) warn(p.id, `retour : pas de réplique spécifique après la fin « ${e} »`)
+    const st = startConsultation(p, 'normale', Object.keys(p.endings)[0])
+    if (visibleLines(p, st).some((l) => l.s === 'narr' && l.if === undefined && getNode(p, p.start).lines.indexOf(l) === 0))
+      warn(p.id, 'au retour, la narration de première visite s’affiche encore')
+  }
 }
 
 interface SimResult { paths: number; endings: Map<string, number>; nodes: Set<string>; maxLen: number; minLen: number; clueMax: number }
@@ -65,10 +78,22 @@ interface SimResult { paths: number; endings: Map<string, number>; nodes: Set<st
 function simulate(p: Patient, diff: Difficulty): SimResult {
   const r: SimResult = { paths: 0, endings: new Map(), nodes: new Set(), maxLen: 0, minLen: Infinity, clueMax: 0 }
   const MAX_PATHS = 200_000
-  const walk = (st: ConsultState, depth: number) => {
+  const reported = new Set<string>()
+  const once = (key: string, f: () => void) => { if (!reported.has(key)) { reported.add(key); f() } }
+  const walk = (st: ConsultState, depth: number, shown: Set<string>) => {
     if (r.paths > MAX_PATHS) return
     if (depth > 80) { err(p.id, `chemin trop long (boucle ?) : ${st.visited.slice(-6).join(' → ')}`); return }
     st.visited.forEach((v) => r.nodes.add(v))
+    // Ce que la joueuse voit vraiment à cette étape
+    const lines = visibleLines(p, st)
+    if (st.endingId && lines.length) once('fin2', () => err(p.id, `la fin réaffiche les répliques de ${st.nodeId} (fin en double)`))
+    if (!st.endingId && !hasChoices(p, st) && lines.length === 0)
+      once('vide' + st.nodeId, () => err(p.id, `${st.nodeId} s'affiche sans aucune réplique visible (écran vide)`))
+    const nextShown = new Set(shown)
+    for (const l of lines) {
+      if (l.t.length > 4 && shown.has(l.t)) once('dup' + l.t, () => warn(p.id, `réplique affichée deux fois dans une même partie (${st.nodeId}) : « ${l.t.slice(0, 50)}… »`))
+      nextShown.add(l.t)
+    }
     if (st.endingId) {
       r.paths++
       r.endings.set(st.endingId, (r.endings.get(st.endingId) ?? 0) + 1)
@@ -80,14 +105,14 @@ function simulate(p: Patient, diff: Difficulty): SimResult {
       const cs = availableChoices(p, st)
       if (cs.length === 0) { err(p.id, `aucun choix disponible dans ${st.nodeId} (impasse)`); return }
       for (const c of cs) {
-        try { walk(choose(p, st, c), depth + 1) } catch (e) { err(p.id, `${st.nodeId} / « ${c.t.slice(0, 40)}… » : ${(e as Error).message}`) }
+        try { walk(choose(p, st, c), depth + 1, nextShown) } catch (e) { err(p.id, `${st.nodeId} / « ${c.t.slice(0, 40)}… » : ${(e as Error).message}`) }
       }
     } else {
       if (getNode(p, st.nodeId).lines.length === 0) { err(p.id, `état bloqué sur un aiguillage : ${st.nodeId}`); return }
-      try { walk(advance(p, st), depth + 1) } catch (e) { err(p.id, `${st.nodeId} : ${(e as Error).message}`) }
+      try { walk(advance(p, st), depth + 1, nextShown) } catch (e) { err(p.id, `${st.nodeId} : ${(e as Error).message}`) }
     }
   }
-  walk(startConsultation(p, diff), 0)
+  walk(startConsultation(p, diff), 0, new Set())
   return r
 }
 
