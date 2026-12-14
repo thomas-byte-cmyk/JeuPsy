@@ -7,6 +7,7 @@ import type { CalendarDay, ComingSoon } from '../engine/types'
 export const CALENDAR: CalendarDay[] = [
   {
     id: 'lundi',
+    week: 1,
     label: 'Lundi',
     date: '14 décembre',
     slots: [
@@ -16,6 +17,7 @@ export const CALENDAR: CalendarDay[] = [
   },
   {
     id: 'mardi',
+    week: 1,
     label: 'Mardi',
     date: '15 décembre',
     slots: [
@@ -25,17 +27,43 @@ export const CALENDAR: CalendarDay[] = [
   },
   {
     id: 'mercredi',
+    week: 1,
     label: 'Mercredi',
     date: '16 décembre',
     slots: [{ time: '17:00', patientId: 'albert' }],
   },
+  {
+    id: 'jeudi',
+    week: 1,
+    label: 'Jeudi',
+    date: '17 décembre',
+    slots: [
+      { time: '10:00', patientId: 'philippe' },
+      { time: '16:00', patientId: 'aurelie' },
+    ],
+  },
+  {
+    id: 'vendredi',
+    week: 1,
+    label: 'Vendredi',
+    date: '18 décembre',
+    slots: [
+      { time: '09:00', patientId: 'thibault' },
+      { time: '12:30', patientId: 'kevin' },
+      { time: '18:00', patientId: 'yann' },
+    ],
+  },
 ]
 
 /** Liste d'attente : patients annoncés, pas encore écrits. */
-export const COMING_SOON: ComingSoon[] = [
-  { name: 'Philippe', archetype: 'Le philosophe dépressif', motif: '« Se demande quel est le sens d’un grille-pain. Et du reste. »' },
-  { name: 'Aurélie', archetype: 'La maman épuisée', motif: '« Culpabilise d’avoir passé 4 minutes seule dans sa voiture, moteur coupé. »' },
-  { name: 'Kévin', archetype: 'Le séducteur maladroit', motif: '« Utilise des techniques de drague apprises dans un livre de 1974. »' },
-  { name: 'Thibault', archetype: 'Le perfectionniste', motif: '« Veut des vacances productives. A un tableau de KPI pour la plage. »' },
-  { name: 'Yann', archetype: 'Le jaloux professionnel', motif: '« Sa compagne a changé le code de son téléphone. Il a engagé un détective. Le détective, c’est son oncle. »' },
-]
+/** Liste d'attente : patients annoncés, pas encore écrits. */
+export const COMING_SOON: ComingSoon[] = []
+
+/** Les semaines, dans l'ordre. */
+export const WEEKS: number[] = Array.from(new Set(CALENDAR.map((d) => d.week)))
+
+/** Le dernier jour d'une semaine. */
+export function lastDayOfWeek(week: number) {
+  const days = CALENDAR.filter((d) => d.week === week)
+  return days[days.length - 1]
+}

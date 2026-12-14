@@ -8,6 +8,7 @@ import { Agenda } from './screens/Agenda'
 import { Consultation } from './screens/Consultation'
 import { Bilan } from './screens/Bilan'
 import { DayReport } from './screens/DayReport'
+import { WeekReport } from './screens/WeekReport'
 import { Achievements, Options } from './screens/Extras'
 
 type Screen =
@@ -16,6 +17,7 @@ type Screen =
   | { id: 'consult'; patient: Patient; time: string; key: number; replay: boolean }
   | { id: 'bilan'; patient: Patient; time: string; st: ConsultState; unlocked: string[]; dayCompleted: string | null }
   | { id: 'day'; dayId: string }
+  | { id: 'week'; week: number }
   | { id: 'achievements'; from: 'title' | 'agenda' }
   | { id: 'options' }
 
@@ -68,6 +70,7 @@ export default function App() {
           onBack={() => go({ id: 'title' })}
           onAchievements={() => go({ id: 'achievements', from: 'agenda' })}
           onDayReport={(dayId) => go({ id: 'day', dayId })}
+          onWeekReport={(week) => go({ id: 'week', week })}
           onDismissIntro={() => setSave((s) => ({ ...s, seenIntro: true }))}
         />
       )
@@ -103,7 +106,17 @@ export default function App() {
       )
       break
     case 'day':
-      content = <DayReport save={save} dayId={screen.dayId} onClose={() => go({ id: 'agenda' })} />
+      content = (
+        <DayReport
+          save={save}
+          dayId={screen.dayId}
+          onClose={() => go({ id: 'agenda' })}
+          onWeekReport={(week) => go({ id: 'week', week })}
+        />
+      )
+      break
+    case 'week':
+      content = <WeekReport save={save} week={screen.week} onClose={() => go({ id: 'agenda' })} onNextWeek={() => go({ id: 'agenda' })} />
       break
     case 'achievements':
       content = <Achievements save={save} onBack={() => go({ id: screen.from })} />

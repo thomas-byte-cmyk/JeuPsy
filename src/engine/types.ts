@@ -208,6 +208,8 @@ export interface CalendarSlot {
 
 export interface CalendarDay {
   id: string
+  /** numéro de la semaine (1, 2…) */
+  week: number
   label: string
   date: string
   slots: CalendarSlot[]
