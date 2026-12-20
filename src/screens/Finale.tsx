@@ -111,7 +111,7 @@ export function Finale({ save, onClose }: { save: SaveData; onClose: () => void 
             {GIFT.finalMessage.map((l, k) => (
               <p key={k}>{l}</p>
             ))}
-            <p className="final-sign">— {GIFT.finalSignature} ♥</p>
+            {GIFT.finalSignature && <p className="final-sign">— {GIFT.finalSignature} ♥</p>}
           </div>
           <div className="week-actions">
             <button className="btn primary big" onClick={onClose}>
